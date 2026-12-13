@@ -109,7 +109,7 @@ def patch_activity_main(path):
     <FrameLayout android:id="@+id/snoopy_decor_layer"
         android:layout_width="match_parent" android:layout_height="match_parent"
         android:clickable="false" android:focusable="false" android:importantForAccessibility="no"
-        android:clipChildren="false" android:clipToPadding="false" android:elevation="24dp" custom:gca_box="0">
+        android:clipChildren="false" android:clipToPadding="false" android:elevation="24dp" custom:gca_box="fullScreen">
         <ImageView android:id="@+id/snoopy_top_decor" android:layout_width="155dp" android:layout_height="76dp"
             android:layout_gravity="top|center_horizontal" android:src="@drawable/snoopy_top" android:scaleType="fitCenter"
             android:clickable="false" android:focusable="false" android:importantForAccessibility="no" android:contentDescription="@null"/>
