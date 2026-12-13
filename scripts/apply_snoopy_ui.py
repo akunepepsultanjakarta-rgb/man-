@@ -21,20 +21,15 @@ PAW_DRAWABLE = """<?xml version="1.0" encoding="utf-8"?>
     android:height="24dp"
     android:viewportWidth="48"
     android:viewportHeight="48">
-    <path
-        android:fillColor="#FF514232"
+    <path android:fillColor="#FF514232"
         android:pathData="M12.8,7.6 C15.3,7.6 17.2,10.1 17.2,13.1 C17.2,16.0 15.5,18.2 13.2,18.2 C10.9,18.2 9.2,16.0 9.2,13.1 C9.2,10.1 10.7,7.6 12.8,7.6 Z"/>
-    <path
-        android:fillColor="#FF514232"
+    <path android:fillColor="#FF514232"
         android:pathData="M21.5,4.8 C24.0,4.5 25.9,7.0 25.9,10.0 C25.9,13.0 24.2,15.0 22.0,15.0 C19.8,15.0 18.2,12.9 18.2,10.0 C18.2,7.1 19.5,5.0 21.5,4.8 Z"/>
-    <path
-        android:fillColor="#FF514232"
+    <path android:fillColor="#FF514232"
         android:pathData="M29.5,5.8 C32.2,5.8 34.0,8.2 33.8,11.2 C33.6,14.0 31.9,16.0 29.7,15.8 C27.5,15.6 26.0,13.4 26.2,10.6 C26.4,7.9 27.2,5.8 29.5,5.8 Z"/>
-    <path
-        android:fillColor="#FF514232"
+    <path android:fillColor="#FF514232"
         android:pathData="M37.0,12.2 C39.5,12.6 40.8,15.3 39.8,18.1 C38.9,20.7 36.6,21.8 34.6,20.7 C32.7,19.6 32.2,17.0 33.3,14.5 C34.3,12.1 35.3,11.9 37.0,12.2 Z"/>
-    <path
-        android:fillColor="#FF514232"
+    <path android:fillColor="#FF514232"
         android:pathData="M24.0,19.0 C19.0,19.0 16.0,22.0 13.0,26.0 C10.5,29.5 10.0,33.0 12.0,36.0 C14.0,39.0 18.0,40.0 24.0,40.0 C30.0,40.0 34.0,39.0 36.0,36.0 C38.0,33.0 37.5,29.5 35.0,26.0 C32.0,22.0 29.0,19.0 24.0,19.0 Z"/>
 </vector>
 """
@@ -58,10 +53,10 @@ def patch_colors(res: Path) -> None:
         changed = False
         for name, value in COLOR_UPDATES.items():
             pattern = re.compile(
-                r'(<color\\b[^>]*\\bname=["\\\']' + re.escape(name) +
-                r'["\\\'][^>]*>).*?(</color>)', re.DOTALL
+                r'(<color\b[^>]*\bname="' + re.escape(name) +
+                r'"[^>]*>)(.*?)(</color>)', re.DOTALL
             )
-            text, count = pattern.subn(lambda m: m.group(1) + value + m.group(2), text)
+            text, count = pattern.subn(lambda m: m.group(1) + value + m.group(3), text)
             if count:
                 found.add(name)
                 changed = True
@@ -77,11 +72,23 @@ def patch_shutter(layout: Path, drawable_dir: Path) -> None:
         print("Ikon paw sudah ada; tidak ditambahkan ulang.")
     else:
         pattern = re.compile(
-            r'(<com\\.google\\.android\\.apps\\.camera\\.ui\\.shutterbutton\\.ShutterButton\\b[^>]*/>)',
+            r'(<com\.google\.android\.apps\.camera\.ui\.shutterbutton\.ShutterButton\b[^>]*/>)',
             re.DOTALL
         )
-        replacement = r'\1\n            <ImageView\n                android:id="@+id/snoopy_shutter_paw"\n                android:layout_gravity="center"\n                android:layout_width="22dp"\n                android:layout_height="22dp"\n                android:src="@drawable/ic_paw_shutter"\n                android:tint="#FF514232"\n                android:scaleType="centerInside"\n                android:clickable="false"\n                android:focusable="false"\n                android:importantForAccessibility="no"\n                android:contentDescription="@null"/>'
-        text, count = pattern.subn(replacement, text, count=1)
+        overlay = """
+            <ImageView
+                android:id="@+id/snoopy_shutter_paw"
+                android:layout_gravity="center"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:src="@drawable/ic_paw_shutter"
+                android:tint="#FF514232"
+                android:scaleType="centerInside"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:contentDescription="@null"/>"""
+        text, count = pattern.subn(lambda m: m.group(1) + overlay, text, count=1)
         if count != 1:
             raise SystemExit("Komponen ShutterButton tidak ditemukan tepat satu kali.")
     if "ShutterButtonProgressOverlay" not in text:
