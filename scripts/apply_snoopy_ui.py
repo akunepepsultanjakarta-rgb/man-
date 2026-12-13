@@ -151,43 +151,6 @@ def patch_shutter(layout: Path) -> None:
     if "ShutterButtonProgressOverlay" not in text:
         raise SystemExit("Overlay progress tombol rana asli tidak ditemukan; patch dibatalkan.")
 
-    # Add small, non-interactive paw accents in the two flexible spaces.
-    spacer = '''<FrameLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"/>'''
-    left = '''<FrameLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1">
-        <ImageView
-            android:id="@+id/snoopy_left_paw"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_gravity="center_vertical|start"
-            android:src="@drawable/ic_paw_watermark"
-            android:clickable="false"
-            android:focusable="false"
-            android:importantForAccessibility="no"/>
-    </FrameLayout>'''
-    right = '''<FrameLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1">
-        <ImageView
-            android:id="@+id/snoopy_right_paw"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_gravity="center_vertical|end"
-            android:src="@drawable/ic_paw_watermark"
-            android:clickable="false"
-            android:focusable="false"
-            android:importantForAccessibility="no"/>
-    </FrameLayout>'''
-    if 'android:id="@+id/snoopy_left_paw"' not in text:
-        if text.count(spacer) != 2:
-            raise SystemExit("Dua ruang fleksibel bottom bar tidak ditemukan; patch paw dibatalkan.")
-        text = text.replace(spacer, left, 1).replace(spacer, right, 1)
     layout.write_text(text, encoding="utf-8")
 
 def patch_camera_decorations(layout: Path) -> None:
