@@ -22,8 +22,11 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Prepare Android build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
 
       - name: Download Apktool
         run: |
@@ -33,7 +36,6 @@ jobs:
 
       - name: Download original camera APK
         run: |
-          mkdir -p build
           curl -L --fail --retry 3 \
             https://github.com/akunepepsultanjakarta-rgb/man-/releases/download/v1.0.0/base.apk \
             -o base.apk
@@ -46,16 +48,11 @@ jobs:
         run: python3 scripts/apply_snoopy_ui.py decoded
 
       - name: Rebuild APK
-        run: java -jar apktool.jar b decoded -o build/Camera-Snoopy-unsigned.apk
-
-      - name: Install Android build tools
-        run: |
-          sdkmanager "build-tools;35.0.0"
-          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+        run: java -jar apktool.jar b decoded -o Camera-Snoopy-unsigned.apk
 
       - name: Align and sign APK
         run: |
-          zipalign -f -p 4 build/Camera-Snoopy-unsigned.apk build/Camera-Snoopy-aligned.apk
+          zipalign -f -p 4 Camera-Snoopy-unsigned.apk Camera-Snoopy-aligned.apk
           keytool -genkeypair -v \
             -keystore "$RUNNER_TEMP/camera-snoopy-debug.jks" \
             -storepass changeit -keypass changeit \
@@ -65,14 +62,14 @@ jobs:
             --ks "$RUNNER_TEMP/camera-snoopy-debug.jks" \
             --ks-key-alias camera-snoopy \
             --ks-pass pass:changeit --key-pass pass:changeit \
-            --out build/Camera-Snoopy.apk build/Camera-Snoopy-aligned.apk
-          apksigner verify --verbose build/Camera-Snoopy.apk
+            --out Camera-Snoopy.apk Camera-Snoopy-aligned.apk
+          apksigner verify --verbose Camera-Snoopy.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Camera-Snoopy-APK
-          path: build/Camera-Snoopy.apk
+          path: Camera-Snoopy.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -81,7 +78,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="snoopy-ui-build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" build/Camera-Snoopy.apk \
+          gh release create "$TAG" Camera-Snoopy.apk \
             --title "Camera Snoopy UI Build #${GITHUB_RUN_NUMBER}" \
             --notes "Build otomatis dari branch snoopy-ui-redesign. APK ditandatangani dengan kunci debug sementara." \
             --target "$GITHUB_SHA" --prerelease
