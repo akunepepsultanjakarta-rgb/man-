@@ -158,7 +158,9 @@ def patch_fonts(res, root):
     total = 0
     for path in classes:
         data = path.read_text(encoding="utf-8")
-        data, count = re.subn(r'(R\$font;->)google_sans_medium_compat(:I)', r'\1google_sans_display\2', data)
+        # Apktool's smali inlines R.font IDs as integer constants. public.xml:
+        # google_sans_medium_compat = 0x7f090006; google_sans_display = 0x7f090003.
+        data, count = re.subn(r'(?<![0-9a-fA-F])0x7f090006\b', '0x7f090003', data)
         if count:
             path.write_text(data, encoding="utf-8")
             total += count
